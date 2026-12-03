@@ -78,6 +78,10 @@ RUN npx prisma generate
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-seed ./dist-seed
 
+# Post-deploy checks (`npm run verify:prod`), run from the service console. Plain
+# bash so it needs nothing the runtime image lacks (no ts-node here).
+COPY scripts/verify-production.sh ./scripts/verify-production.sh
+
 # Mount a persistent volume here — product images live on local disk and are
 # served from /uploads. Without a volume they are lost on every redeploy.
 RUN mkdir -p uploads

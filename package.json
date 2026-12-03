@@ -25,6 +25,7 @@
     "prisma:seed": "ts-node prisma/seed.ts",
     "prisma:seed:prod": "node dist-seed/prisma/seed.js",
     "smoke:smtp": "ts-node scripts/smoke/smtp-smoke-test.ts",
+    "verify:prod": "bash scripts/verify-production.sh",
     "load:storefront": "ts-node scripts/load/storefront-load-test.ts"
   },
   "prisma": {
