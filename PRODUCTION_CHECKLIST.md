@@ -79,6 +79,29 @@ openssl rand -hex 32
 - [ ] `PLATFORM_DEFAULT_COMMISSION_RATE` revisado.
 - [ ] Volumen persistente montado en `/app/uploads` (sin él, cada redespliegue borra las imágenes de todas las tiendas).
 
+## 0. Verificación automática
+
+Antes de recorrer la lista a mano, deja que el script compruebe lo que se puede comprobar. Desde la consola del
+servicio `api` en EasyPanel:
+
+```bash
+npm run verify:prod
+```
+
+Revisa: variables y secretos, que el rol de `DATABASE_URL` no salte el RLS, migraciones, el rol y las variables de
+respaldo, Redis, SMTP (puerto, conexión y login, sin enviar nada), que `/app/uploads` sea un volumen, la salud de la API y
+el sitio público (HSTS, CSP, `config.js`, `/uploads`). Imprime `PASS`/`WARN`/`FAIL` y sale con código 1 si algo falla. No
+muestra ningún secreto.
+
+- **Volumen persistente:** la primera ejecución deja un archivo `uploads/verify-persist.txt`. Redespliega el servicio `api` y
+  vuelve a ejecutarlo: debe decir que el archivo **sobrevivió**. Después, `bash scripts/verify-production.sh --cleanup`.
+- **Solo lo público**, desde tu ordenador (sin acceso a la base de datos):
+  `bash scripts/verify-production.sh --public-only https://tudominio.com`.
+- Hay cosas que el script no puede saber: el respaldo restaurado, los webhooks configurados en cada pasarela y un pago de
+  prueba. Esas siguen siendo manuales (apartados 5 y 6).
+- `npm run smoke:smtp` necesita `ts-node`, que no está en la imagen de producción; para SMTP usa este script (o ejecuta el smoke
+  test desde tu máquina).
+
 ## 4. Primer arranque
 
 - [ ] La API arranca. Si no, el log dice qué secreto o qué rol de base de datos rechazó.
